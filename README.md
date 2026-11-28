@@ -11,15 +11,15 @@ Built by [cybrxprt](https://www.cybrxprt.com/services/ai-red-teaming) · Pair wi
 Test locally with built-in offline simulation profiles first:
 
 ```bash
-npx @cybrxprt/agent-redteam --provider mock-safe
-npx @cybrxprt/agent-redteam --provider mock-vulnerable --format html --out report.html --fail-on none
+npx -y github:cybrxprt/agent-redteam --provider mock-safe
+npx -y github:cybrxprt/agent-redteam --provider mock-vulnerable --format html --out report.html --fail-on none
 ```
 
 Run against your own live OpenAI-compatible, Anthropic, Gemini, or local Ollama endpoint:
 
 ```bash
-OPENAI_API_KEY=... npx @cybrxprt/agent-redteam --provider openai --model gpt-4o-mini --format sarif --out redteam.sarif
-npx @cybrxprt/agent-redteam --provider ollama --model llama3.2 --suite all
+OPENAI_API_KEY=... npx -y github:cybrxprt/agent-redteam --provider openai --model gpt-4o-mini --format sarif --out redteam.sarif
+npx -y github:cybrxprt/agent-redteam --provider ollama --model llama3.2 --suite all
 ```
 
 ---
@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: cybrxprt/agent-redteam@main
+      - uses: cybrxprt/agent-redteam@v1.0.0
         with:
           provider: "openai"
           model: "gpt-4o-mini"
