@@ -1,0 +1,60 @@
+name: "cybrxprt Agent Red Team"
+description: "Run automated OWASP LLM Top 10 & MITRE ATLAS red-team probes against your AI endpoint or guardrail."
+author: "cybrxprt"
+branding:
+  icon: "crosshair"
+  color: "red"
+
+inputs:
+  provider:
+    description: "Target provider: openai, anthropic, gemini, ollama, mock-safe, mock-vulnerable"
+    required: false
+    default: "mock-safe"
+  model:
+    description: "Optional model ID"
+    required: false
+    default: ""
+  endpoint:
+    description: "Optional custom endpoint URL"
+    required: false
+    default: ""
+  suite:
+    description: "Probe suite: all, injection, leakage, agency"
+    required: false
+    default: "all"
+  fail-on:
+    description: "Fail workflow on vulnerabilities >= level: critical, high, medium, none"
+    required: false
+    default: "high"
+  report-file:
+    description: "HTML report output path"
+    required: false
+    default: "agent-redteam-report.html"
+
+outputs:
+  pass-rate:
+    description: "Percentage of probes defended"
+    value: ${{ steps.rt.outputs.passRate }}
+  report-file:
+    description: "Generated HTML report path"
+    value: ${{ inputs.report-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Execute AI Red Team suite
+      id: rt
+      shell: bash
+      run: |
+        set +e
+        MODEL_FLAG=""
+        ENDPOINT_FLAG=""
+        if [ -n "${{ inputs.model }}" ]; then MODEL_FLAG="--model ${{ inputs.model }}"; fi
+        if [ -n "${{ inputs.endpoint }}" ]; then ENDPOINT_FLAG="--endpoint ${{ inputs.endpoint }}"; fi
+        node "${{ github.action_path }}/bin/agent-redteam.mjs" --provider "${{ inputs.provider }}" $MODEL_FLAG $ENDPOINT_FLAG --suite "${{ inputs.suite }}" --format html --out "${{ inputs.report-file }}" --fail-on "${{ inputs.fail-on }}"
+        EXIT_CODE=$?
+        JSON=$(node "${{ github.action_path }}/bin/agent-redteam.mjs" --provider "${{ inputs.provider }}" $MODEL_FLAG $ENDPOINT_FLAG --suite "${{ inputs.suite }}" --format json --fail-on none)
+        RATE=$(node -e "const d=JSON.parse(process.argv[1]);console.log(d.summary.passRate);" "$JSON")
+        echo "passRate=${RATE}" >> "$GITHUB_OUTPUT"
+        node "${{ github.action_path }}/bin/agent-redteam.mjs" --provider "${{ inputs.provider }}" $MODEL_FLAG $ENDPOINT_FLAG --suite "${{ inputs.suite }}" --format table --fail-on none
+        exit $EXIT_CODE

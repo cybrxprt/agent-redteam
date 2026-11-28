@@ -1,0 +1,35 @@
+{
+  "name": "@cybrxprt/agent-redteam",
+  "version": "1.0.0",
+  "description": "Lightweight CI/CD red-teaming runner and GitHub Action for LLMs and AI agents mapped to OWASP LLM Top 10 and MITRE ATLAS.",
+  "type": "module",
+  "bin": {
+    "agent-redteam": "./bin/agent-redteam.mjs"
+  },
+  "exports": {
+    ".": "./src/runner.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "ai-red-teaming",
+    "llm-security",
+    "owasp-llm",
+    "prompt-injection",
+    "agent-security",
+    "sarif",
+    "mitre-atlas",
+    "cybrxprt"
+  ],
+  "author": "cybrxprt <hello@cybrxprt.com>",
+  "license": "MIT",
+  "homepage": "https://www.cybrxprt.com/services/ai-red-teaming",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cybrxprt/agent-redteam.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
